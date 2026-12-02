@@ -1,7 +1,13 @@
 import axios from 'axios'
 
 const TOKEN_KEY = 'essu_inventory_token'
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
+const LOCAL_API = 'http://localhost:5000/api'
+const RETRY_DELAYS = [1000, 2000, 4000, 8000, 8000, 8000]
+const RETRYABLE_STATUSES = new Set([502, 503, 504])
+const normalizeUrl = (value) => String(value || '').trim().replace(/\/+$/, '')
+let baseURL = normalizeUrl(import.meta.env.VITE_API_BASE_URL) || LOCAL_API
+let configRequest = null
+let online = true
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY)
@@ -17,6 +23,32 @@ export function clearToken() {
 
 const client = axios.create({ baseURL, timeout: 20000 })
 
+function setOnline(value) {
+  if (online === value) return
+  online = value
+  window.dispatchEvent(new CustomEvent(value ? 'api:online' : 'api:offline'))
+}
+
+export async function configureApi(force = false) {
+  if (import.meta.env.DEV) return
+  if (configRequest && !force) return configRequest
+  configRequest = (async () => {
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}config.json?t=${Date.now()}`, { cache: 'no-store' })
+      if (!response.ok) return
+      const config = await response.json()
+      const apiUrl = normalizeUrl(config.VITE_API_BASE_URL)
+      if (apiUrl) {
+        baseURL = apiUrl
+        client.defaults.baseURL = baseURL
+      }
+    } catch {}
+  })().finally(() => {
+    configRequest = null
+  })
+  return configRequest
+}
+
 client.interceptors.request.use((config) => {
   const token = getToken()
   if (token) config.headers.Authorization = `Bearer ${token}`
@@ -24,14 +56,41 @@ client.interceptors.request.use((config) => {
 })
 
 client.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  (response) => {
+    setOnline(true)
+    return response
+  },
+  async (error) => {
     const status = error.response?.status
-    const message = error.response?.data?.error?.message || error.message || 'Unable to complete the request'
-    if (status === 401 && !String(error.config?.url || '').includes('/auth/login')) {
+    const config = error.config
+    const isNetworkError = !error.response && error.code !== 'ERR_CANCELED'
+    const isRetryable = isNetworkError || RETRYABLE_STATUSES.has(status)
+    const attempt = config?._retryAttempt || 0
+
+    if (isRetryable && config && attempt < RETRY_DELAYS.length) {
+      config._retryAttempt = attempt + 1
+      if (isNetworkError) setOnline(false)
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS[attempt]))
+      await configureApi(true)
+      return client(config)
+    }
+
+    if (isNetworkError) setOnline(false)
+    else setOnline(true)
+
+    if (status === 401 && !String(config?.url || '').includes('/auth/login')) {
       clearToken()
       window.dispatchEvent(new CustomEvent('auth:expired'))
     }
+
+    const serverMessage = error.response?.data?.error?.message
+    const networkMessage = 'Cannot reach the server. It may be starting up or temporarily offline. Please try again in a moment.'
+    const retryableMessage = 'The server is temporarily unavailable. Please try again in a moment.'
+    const message =
+      serverMessage ||
+      (RETRYABLE_STATUSES.has(status) ? retryableMessage : null) ||
+      (error.response ? error.message : networkMessage) ||
+      'Unable to complete the request'
     return Promise.reject(new Error(message))
   },
 )
