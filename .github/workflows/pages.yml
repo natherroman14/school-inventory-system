@@ -27,11 +27,17 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: npm ci
         working-directory: frontend
+      - name: Write runtime API config
+        working-directory: frontend
+        env:
+          API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          mkdir -p public
+          printf '{"VITE_API_BASE_URL":"%s"}\n' "$API_BASE_URL" > public/config.json
       - run: npm run build
         working-directory: frontend
         env:
           VITE_BASE: /school-inventory-system/
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
