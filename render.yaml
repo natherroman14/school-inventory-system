@@ -26,8 +26,6 @@ services:
     name: essu-inventory-web
     runtime: static
     rootDir: frontend
-    region: singapore
-    plan: free
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     envVars:
