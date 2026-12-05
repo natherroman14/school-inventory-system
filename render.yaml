@@ -29,7 +29,7 @@ services:
     region: singapore
     plan: free
     buildCommand: npm install && npm run build
-    staticBuildPath: dist
+    staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
         value: https://essu-inventory-api.onrender.com/api
