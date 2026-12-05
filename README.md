@@ -131,7 +131,7 @@ For a deployed frontend, set this to the public API URL. No database URI or JWT 
 
 Indexes are created automatically by the Mongoose models on first connection (unique usernames, item codes, request numbers, transaction IDs, and query indexes).
 
-## 4. Create the first Property Custodian account
+## 4. Create the first Custodian account
 
 Public registration does not exist. After configuring `MONGODB_URI`, run the bootstrap script from `backend/`. The password is entered interactively and hidden:
 
@@ -195,7 +195,7 @@ docker compose up --build
 
 For a quick public deployment, `render.yaml` is a Render Blueprint defining the API web service and frontend static site. Push the repository to GitHub, choose **New Blueprint Instance** in Render, select this repository, and enter the MongoDB Atlas `MONGODB_URI` when prompted. Render generates `JWT_SECRET` and provides HTTPS URLs; if your service names differ, update `CLIENT_ORIGIN` and `VITE_API_BASE_URL` in the Render dashboard. After deployment, open the Render Shell for the API service and run `npm run seed` once to create the first custodian.
 
-The frontend is also published with GitHub Pages at `https://natherroman14.github.io/school-inventory-system/` using `.github/workflows/pages.yml`. For a no-hosting demo, the repository variable `VITE_API_BASE_URL` points to a temporary tunnel to the local API (`https://1cdc459a971494.app.lhr.life/api`). The Pages site works only while that tunnel and the local backend remain running; the tunnel domain is random and rotates when restarted. Update the repository variable and rerun the Pages workflow if the tunnel URL changes.
+The frontend is also published with GitHub Pages at `https://natherroman14.github.io/school-inventory-system/` using `.github/workflows/pages.yml`. For a no-hosting demo, the repository variable `VITE_API_BASE_URL` points to a temporary tunnel to the local API; check the current value with `gh variable list --repo natherroman14/school-inventory-system`. The Pages build writes that value to `frontend/public/config.json`, and the frontend fetches it at startup with a cache-busting query so tunnel rotations do not leave browsers stuck on an old URL. The Pages site still works only while the tunnel and local backend remain running. Update the repository variable and rerun the Pages workflow if the tunnel URL changes.
 
 Presentation data can be populated at any time with `npm run demo-data` in `backend/`. It adds realistic users, inventory items, stock-in history, pending/fulfilled/rejected requests, notifications, and audit entries through the REST API; set `DEMO_API_URL` to point it at a remote API such as the current tunnel.
 

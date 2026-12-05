@@ -82,7 +82,7 @@ async function submit() {
         </button>
       </form>
 
-      <div class="login-note"><Icon name="info" :size="15" /><span>Accounts are issued by the Property Custodian. Public registration is not available.</span></div>
+      <div class="login-note"><Icon name="info" :size="15" /><span>Accounts are issued by the Custodian. Public registration is not available.</span></div>
     </div>
   </AuthLayout>
 </template>

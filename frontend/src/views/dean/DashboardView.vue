@@ -48,7 +48,7 @@ onMounted(load)
     <div class="welcome card card-pad">
       <div>
         <p class="muted small" style="margin-bottom: 4px">{{ formatDate(new Date()) }}</p>
-        <h1 style="margin-bottom: 4px">Good day, {{ auth.user?.fullName?.split(' ')[0] }}</h1>
+        <h1 style="margin-bottom: 4px">Good day, {{ auth.user?.fullName }}</h1>
         <p class="muted" style="margin: 0">Check stock availability and submit a request for your department.</p>
       </div>
       <RouterLink class="btn btn-primary" to="/dean/requests/new"><Icon name="plus" :size="17" /> New supply request</RouterLink>

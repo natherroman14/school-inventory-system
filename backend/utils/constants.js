@@ -10,7 +10,7 @@ export const REQUESTER_ROLES = Object.freeze([ROLES.DEAN, ROLES.PROGRAM_HEAD])
 export const ALL_ROLES = Object.freeze([...ADMIN_ROLES, ...REQUESTER_ROLES])
 
 export const ROLE_LABELS = Object.freeze({
-  [ROLES.CUSTODIAN]: 'Property Custodian',
+  [ROLES.CUSTODIAN]: 'Custodian',
   [ROLES.SUPPLY_OFFICER]: 'Supply Officer',
   [ROLES.DEAN]: 'Dean',
   [ROLES.PROGRAM_HEAD]: 'Program Head',

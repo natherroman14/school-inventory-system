@@ -98,7 +98,7 @@ onMounted(() => load())
 
     <div class="alert alert-info">
       <Icon name="lock" :size="17" />
-      <span>This catalog is read-only. Contact the property custodian if you need stock details corrected.</span>
+      <span>This catalog is read-only. Contact the custodian if you need stock details corrected.</span>
     </div>
 
     <div class="card">

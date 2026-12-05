@@ -77,7 +77,7 @@ async function main() {
     description: `Bootstrapped first custodian account for ${user.fullName} (${user.username})`,
     metadata: { bootstrap: true },
   })
-  console.log(`Created first Property Custodian: ${user.fullName} (@${user.username})`)
+  console.log(`Created first Custodian: ${user.fullName} (@${user.username})`)
   await disconnectDB()
 }
 

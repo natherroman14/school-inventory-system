@@ -25,7 +25,7 @@ import { SYSTEM_NAME } from '../utils/constants'
     </section>
     <section class="form-panel">
       <div class="form-container"><slot /></div>
-      <p class="form-foot">Authorized access only &middot; Accounts are created by the Property Custodian</p>
+      <p class="form-foot">Authorized access only &middot; Accounts are created by the Custodian</p>
     </section>
   </div>
 </template>

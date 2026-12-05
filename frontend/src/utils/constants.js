@@ -9,7 +9,7 @@ export const CATEGORIES = [
 export const UNITS = ['piece', 'box', 'ream', 'pack', 'bottle', 'set', 'roll', 'book', 'carton']
 
 export const ROLES = [
-  { value: 'CUSTODIAN', label: 'Property Custodian', group: 'ADMIN' },
+  { value: 'CUSTODIAN', label: 'Custodian', group: 'ADMIN' },
   { value: 'SUPPLY_OFFICER', label: 'Supply Officer', group: 'ADMIN' },
   { value: 'DEAN', label: 'Dean', group: 'REQUESTER' },
   { value: 'PROGRAM_HEAD', label: 'Program Head', group: 'REQUESTER' },

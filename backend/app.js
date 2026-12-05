@@ -19,7 +19,16 @@ export function createApp() {
   app.set('trust proxy', 1)
   app.disable('x-powered-by')
   app.use(helmet())
-  app.use(cors({ origin: config.clientOrigin.split(',').map((origin) => origin.trim()), credentials: true }))
+  app.use(cors({
+    origin(origin, callback) {
+      // Allow same-origin / server-to-server / curl requests with no Origin header.
+      if (!origin) return callback(null, true)
+      const normalized = origin.replace(/\/+$/, '')
+      if (config.clientOrigins.includes(normalized)) return callback(null, true)
+      return callback(new Error(`CORS blocked for origin: ${origin}`))
+    },
+    credentials: true,
+  }))
   app.use(express.json({ limit: '1mb' }))
   app.use(express.urlencoded({ extended: true }))
   app.use(compression())

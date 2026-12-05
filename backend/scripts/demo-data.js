@@ -1,8 +1,30 @@
 const apiUrl = process.env.DEMO_API_URL || 'http://localhost:5000/api'
 const custodianUsername = process.env.DEMO_CUSTODIAN_USERNAME || 'custodian'
 const custodianPassword = process.env.DEMO_CUSTODIAN_PASSWORD || 'Admin1234'
-const deanUsername = process.env.DEMO_DEAN_USERNAME || 'dean'
 const deanPassword = process.env.DEMO_DEAN_PASSWORD || 'Dean1234'
+const deans = [
+  {
+    username: 'dean-cans',
+    fullName: 'Dr. Clarita Morbos, PhD',
+    department: 'College of Agricultural and Natural Sciences (CANS)',
+  },
+  {
+    username: 'dean-coed',
+    fullName: 'Dr. Christopher Duran',
+    department: 'College of Education (COEd)',
+  },
+  {
+    username: 'dean-ccs',
+    fullName: 'Engr. Renato Padullo',
+    department: 'College of Computer Studies (CCS)',
+  },
+  {
+    username: 'dean-coe',
+    fullName: 'Dr. Arvin Anthony S. Araneta',
+    department: 'College of Engineering (COE)',
+  },
+]
+const requesterUsername = process.env.DEMO_DEAN_USERNAME || deans[0].username
 
 async function api(path, { method = 'GET', token, body } = {}) {
   const response = await fetch(`${apiUrl}${path}`, {
@@ -48,40 +70,41 @@ async function main() {
   })
   const adminToken = admin.data.token
 
-  await ignoreConflict(() => api('/users', {
-    method: 'POST',
-    token: adminToken,
-    body: {
-      fullName: 'Demo Dean',
-      username: deanUsername,
-      password: deanPassword,
-      role: 'DEAN',
-      department: 'Office of the Dean',
-    },
-  }))
-
-  const heads = [
-    ['head-education', 'Ana Reyes', 'College of Education'],
-    ['head-engineering', 'Miguel Santos', 'College of Engineering'],
-    ['head-business', 'Liza Dizon', 'College of Business and Accountancy'],
-  ]
-  for (const [username, fullName, department] of heads) {
+  for (const dean of deans) {
     await ignoreConflict(() => api('/users', {
       method: 'POST',
       token: adminToken,
-      body: { fullName, username, password: 'Head1234', role: 'PROGRAM_HEAD', department },
+      body: { ...dean, password: deanPassword, role: 'DEAN' },
     }))
+  }
+
+  for (const dean of deans) {
+    const result = await api(`/users?search=${encodeURIComponent(dean.username)}&limit=100`, { token: adminToken })
+    const existing = (result.data || []).find((user) => user.username === dean.username)
+    if (existing && (existing.fullName !== dean.fullName || existing.department !== dean.department)) {
+      await api(`/users/${existing._id}`, {
+        method: 'PUT',
+        token: adminToken,
+        body: { fullName: dean.fullName, department: dean.department },
+      })
+    }
+  }
+
+  if (process.env.DEMO_USERS_ONLY === 'true') {
+    console.log('Users-only mode completed. No demo inventory or requests were created.')
+    return
   }
 
   const dean = await api('/auth/login', {
     method: 'POST',
-    body: { username: deanUsername, password: deanPassword },
+    body: { username: requesterUsername, password: deanPassword },
   })
   const deanToken = dean.data.token
 
   let items = await getItems(adminToken)
   const names = new Set(items.map((item) => item.itemName))
   const itemPlans = [
+    { itemName: 'Notebook', category: 'Classroom Supplies', unit: 'piece', quantity: 150, reorderLevel: 50 },
     { itemName: 'Whiteboard Marker', category: 'Classroom Supplies', unit: 'piece', quantity: 75, reorderLevel: 30 },
     { itemName: 'Bond Paper Legal', category: 'Office Stationery', unit: 'ream', quantity: 4, reorderLevel: 8 },
     { itemName: 'Ink Cartridge Black', category: 'Office Stationery', unit: 'piece', quantity: 3, reorderLevel: 5 },
