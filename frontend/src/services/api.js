@@ -1,11 +1,27 @@
 import axios from 'axios'
 
 const TOKEN_KEY = 'essu_inventory_token'
-const LOCAL_API = 'http://localhost:5000/api'
 const RETRY_DELAYS = [1000, 2000, 4000, 8000, 8000, 8000]
 const RETRYABLE_STATUSES = new Set([502, 503, 504])
-const normalizeUrl = (value) => String(value || '').trim().replace(/\/+$/, '')
-let baseURL = normalizeUrl(import.meta.env.VITE_API_BASE_URL) || LOCAL_API
+
+function normalizeUrl(value) {
+  return String(value || '').trim().replace(/\/+$/, '')
+}
+
+function resolveDefaultApi() {
+  if (import.meta.env.DEV) return '/api'
+  const configured = normalizeUrl(import.meta.env.VITE_API_BASE_URL)
+  if (configured) return configured
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    const isLocalHost = host === 'localhost' || host === '127.0.0.1'
+    if (!isLocalHost) return `${window.location.origin}/api`
+  }
+  return '/api'
+}
+
+const DEFAULT_API = resolveDefaultApi()
+let baseURL = DEFAULT_API
 let configRequest = null
 let online = true
 
@@ -26,7 +42,6 @@ const client = axios.create({ baseURL, timeout: 20000 })
 function setOnline(value) {
   if (online === value) return
   online = value
-  window.dispatchEvent(new CustomEvent(value ? 'api:online' : 'api:offline'))
 }
 
 export async function configureApi(force = false) {
@@ -42,7 +57,9 @@ export async function configureApi(force = false) {
         baseURL = apiUrl
         client.defaults.baseURL = baseURL
       }
-    } catch {}
+    } catch {
+      // Keep the baked-in API URL (env/default) when runtime config is unavailable.
+    }
   })().finally(() => {
     configRequest = null
   })
